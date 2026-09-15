@@ -1,21 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useRef } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useAuthMutation } from "@/hooks/auth/use-auth-mutation"
-import { useAuthFeedback } from "@/hooks/auth/use-auth-feedback"
-import { AuthFeedback, applyFieldErrors } from "@/components/auth/auth-feedback"
-import {
-  authHref,
-  safeReturnTo,
-  startFlow,
-  clearResetGrant,
-} from "@/lib/auth/flow"
-import type { ChallengeResponse } from "@/lib/auth/types"
-
 import { PhoneInput } from "@/components/reui/phone-input"
 import { Button } from "@/components/ui/button"
 import {
@@ -24,41 +11,20 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
-import { Spinner } from "@/components/ui/spinner"
+import { toast } from "sonner"
 import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
 } from "@/lib/auth-validation"
 
 const Index = () => {
-  const mutation = useAuthMutation<ChallengeResponse, ForgotPasswordValues>(
-    "/auth/forgot-password"
-  )
-  const pending = mutation.isPending
-  const busy = useRef(false)
-  const feedback = useAuthFeedback()
-  const router = useRouter()
-  const next = safeReturnTo(useSearchParams().get("next"))
-  const { control, handleSubmit, setError } = useForm<ForgotPasswordValues>({
+  const { control, handleSubmit } = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { phone: "" },
   })
 
-  const submit = async (values: ForgotPasswordValues) => {
-    if (busy.current || feedback.wait) return
-    busy.current = true
-    feedback.clear()
-    try {
-      const result = await mutation.execute(values)
-      clearResetGrant()
-      startFlow("reset-password", values.phone, result, next)
-      router.push(authHref("/reset-verify", next))
-    } catch (error) {
-      feedback.report(error)
-      applyFieldErrors(error, setError, ["phone"])
-    } finally {
-      busy.current = false
-    }
+  const submit = () => {
+    toast.info("This feature is not available yet.")
   }
 
   return (
@@ -108,7 +74,6 @@ const Index = () => {
                   aria-describedby="forgot-phone-error"
                   variant="lg"
                   className="[&_button]:h-11 [&_input]:h-11"
-                  disabled={pending}
                 />
                 <FieldError
                   id="forgot-phone-error"
@@ -119,23 +84,15 @@ const Index = () => {
           />
         </FieldGroup>
 
-        <AuthFeedback error={feedback.error} wait={feedback.wait} />
-        <Button
-          type="submit"
-          className="h-11 w-full"
-          disabled={pending || feedback.wait > 0}
-        >
-          {pending ? (
-            <Spinner aria-hidden="true" data-icon="inline-start" />
-          ) : null}
-          {pending ? "Sending code…" : "Send verification code"}
+        <Button type="submit" className="h-11 w-full">
+          Send verification code
         </Button>
       </form>
 
       <Button
         variant="link"
         nativeButton={false}
-        render={<Link href={authHref("/sign-in", next)} />}
+        render={<Link href="/sign-in" />}
       >
         Back to sign in
       </Button>

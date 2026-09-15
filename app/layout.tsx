@@ -1,9 +1,8 @@
 import { Geist_Mono, Inter } from "next/font/google"
 import type { Metadata } from "next"
-import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
-import { QueryProvider } from "@/providers/query"
-import { AuthProvider } from "@/providers/auth/auth-provider"
+import QueryProvider from "@/providers/query"
+import ThemeProvider from "@/providers/theme"
 import { Toaster } from "sonner"
 import "./globals.css"
 
@@ -62,14 +61,12 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <QueryProvider>
-            <AuthProvider>
-              {children}
-              <Toaster
-                position="top-right"
-                closeButton
-                toastOptions={{ closeButtonAriaLabel: "Close notification" }}
-              />
-            </AuthProvider>
+            {children}
+            <Toaster
+              position="top-right"
+              closeButton
+              toastOptions={{ closeButtonAriaLabel: "Close notification" }}
+            />
           </QueryProvider>
         </ThemeProvider>
       </body>
